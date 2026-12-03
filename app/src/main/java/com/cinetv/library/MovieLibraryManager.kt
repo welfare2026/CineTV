@@ -92,6 +92,12 @@ class MovieLibraryManager(
         db.movieCache().prune(System.currentTimeMillis() - 30L * 24 * 3600_000)
     }
 
+    /** Loads full details (poster, description, links) for a movie that came from a list page. */
+    suspend fun loadDetails(id: String) {
+        val m = movie(id) ?: return
+        ingest(listOf(providers.details(m)))
+    }
+
     suspend fun toggleFavorite(id: String) {
         if (id in favorites.value) db.favorites().remove(id) else db.favorites().add(FavoriteEntity(id))
     }

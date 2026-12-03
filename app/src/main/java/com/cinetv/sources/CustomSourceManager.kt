@@ -18,6 +18,7 @@ import java.io.IOException
 enum class SourceType(val label: String, val searchable: Boolean) {
     JELLYFIN("Jellyfin server", true),
     JSON_FEED("CineTV JSON catalogue", true),
+    PUBLIC_DOMAIN_TORRENTS("Public Domain Torrents", true),
     UNSUPPORTED("Unsupported website", false),
     UNREACHABLE("Unreachable", false),
     UNKNOWN("Not tested", false),
@@ -87,6 +88,11 @@ class CustomSourceManager(
     suspend fun test(entity: CustomSourceEntity): ConnectionResult = withContext(Dispatchers.IO) {
         val base = entity.url
         try {
+            if (com.cinetv.providers.PublicDomainTorrentsProvider.matches(base)) {
+                return@withContext if (isReachable("https://www.publicdomaintorrents.info/nshowcat.html?category=ALL"))
+                    ConnectionResult(SourceType.PUBLIC_DOMAIN_TORRENTS, "Connected · public-domain film catalogue")
+                else ConnectionResult(SourceType.UNREACHABLE, "Public Domain Torrents is not responding")
+            }
             // 1. Jellyfin exposes an unauthenticated public info endpoint.
             getJson("$base/System/Info/Public")?.let { info ->
                 val product = info["ProductName"]?.jsonPrimitive?.content.orEmpty()

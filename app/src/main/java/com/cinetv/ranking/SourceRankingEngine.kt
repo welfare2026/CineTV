@@ -55,7 +55,8 @@ object SourceRankingEngine {
             .thenByDescending { it.second[4] }
             .thenByDescending { it.second[5] }
             .thenByDescending { it.second[6] }
-            .thenByDescending { it.second[7] })
+            .thenByDescending { it.second[7] }
+            .thenByDescending { it.first.source.sizeBytes ?: 0L }) // last resort: bigger file, usually better quality
         .map { it.first }
 
     fun best(
@@ -97,25 +98,27 @@ object SourceRankingEngine {
             res == ResolutionClass.OTHER -> 1
             else -> 1 // unknown
         }
+        val noDetails = video == null && src.audio.isEmpty()
         when {
+            noDetails -> reasons += "quality details not published by this source"
             res == null -> reasons += "resolution unknown"
             res == prefs.preferredResolution -> reasons += "${res.label} (preferred)"
             else -> reasons += res.label + if (res == ResolutionClass.OTHER) " (${video?.height}p)" else ""
         }
-        if (!src.metadataVerified) reasons += "unverified metadata"
+        if (!src.metadataVerified && !noDetails) reasons += "unverified metadata"
 
         // 2 + 3. Audio
         val choice = AudioTrackDetector.selectBest(src.audio, device.audio, prefs.preferredAudioLanguage, prefs.preferSurround)
         val surroundTier = if (choice?.surround == true) 1 else 0
         val audioScore = choice?.score ?: -1
-        reasons += choice?.reason ?: "no audio information"
+        if (!noDetails) reasons += choice?.reason ?: "no audio information"
 
         // 4. Stability
         val stability = when (src.kind) {
             SourceKind.TORRENT -> (src.seeders ?: 0).coerceAtMost(50)
             SourceKind.HTTP -> (src.reliability.coerceIn(0f, 1f) * 50).toInt()
         }
-        if (src.kind == SourceKind.TORRENT) reasons += "${src.seeders ?: 0} seeders"
+        if (src.kind == SourceKind.TORRENT) src.seeders?.let { reasons += "$it seeders" }
         if (src.kind == SourceKind.HTTP && src.reliability < 0.6f) reasons += "unstable source"
 
         // 5. Speed

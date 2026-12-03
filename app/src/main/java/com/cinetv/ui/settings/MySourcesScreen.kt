@@ -57,7 +57,7 @@ fun MySourcesScreen() {
         item {
             Text("My Sources", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Supported: Jellyfin servers (with an API key) and CineTV JSON catalogue feeds. " +
+                "Supported: Jellyfin servers (with an API key), CineTV JSON catalogue feeds and publicdomaintorrents.info. " +
                     "Other websites can be saved, but they will be marked unsupported and are never scraped.",
                 color = CineMuted, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp).widthIn(max = 760.dp).fillMaxWidth(),
             )

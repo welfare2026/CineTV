@@ -33,6 +33,7 @@ class ContentProviderManager(
                 SourceType.JELLYFIN -> s.apiKey?.let { key ->
                     JellyfinProvider("src${s.id}", s.name, priority, s.url, key, http, json)
                 }
+                SourceType.PUBLIC_DOMAIN_TORRENTS -> PublicDomainTorrentsProvider("src${s.id}", s.name, priority, http)
                 SourceType.JSON_FEED -> JsonFeedProvider("src${s.id}", s.name, priority, s.url, s.apiKey, http, json)
                 else -> null
             }
@@ -40,6 +41,11 @@ class ContentProviderManager(
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     fun provider(id: String): ContentProvider? = providers.value.firstOrNull { it.id == id }
+
+    suspend fun details(movie: com.cinetv.model.Movie): com.cinetv.model.Movie {
+        val p = provider(movie.id.substringBefore(':')) ?: return movie
+        return withTimeout(TIMEOUT_MS) { p.details(movie) }
+    }
 
     suspend fun search(query: SearchQuery): AggregatedResult = fanOut { it.search(query) }
 

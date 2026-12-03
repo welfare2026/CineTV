@@ -27,6 +27,9 @@ import com.cinetv.ui.components.EmptyState
 import com.cinetv.ui.theme.CineBackground
 import com.cinetv.ui.theme.CineMuted
 import kotlinx.coroutines.launch
+import com.cinetv.media.ExternalApps
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import com.cinetv.ui.components.Button
 import com.cinetv.ui.components.ListItem
 
@@ -39,6 +42,15 @@ fun DetailScreen(movieId: String, onPlay: (Movie, MediaSource) -> Unit, onBack: 
     val prefs by loc.prefs.preferences.collectAsStateWithLifecycle(UserPreferences())
     val scope = rememberCoroutineScope()
     val movie = movies.firstOrNull { it.id == movieId }
+    var loading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    // List pages don't include everything; fetch poster, description and links when opened.
+    LaunchedEffect(movieId) {
+        loading = true
+        runCatching { loc.library.loadDetails(movieId) }.onFailure { message = "Couldn't load details: ${it.message}" }
+        loading = false
+    }
 
     if (movie == null) {
         EmptyState("Movie not found", "It may have been removed from its source.", "Back", onBack)
@@ -52,6 +64,14 @@ fun DetailScreen(movieId: String, onPlay: (Movie, MediaSource) -> Unit, onBack: 
     val best = ranked.firstOrNull()
     val showList = ranked.size > 1 || (!auto && ranked.isNotEmpty())
     val playFocus = remember { FocusRequester() }
+
+    fun play(source: MediaSource) {
+        if (source.kind == SourceKind.TORRENT) {
+            message = "Opening torrent app…"
+            scope.launch { message = ExternalApps.openTorrent(context, loc.http, source.url) }
+        } else onPlay(movie, source)
+    }
+    fun size(source: MediaSource) = source.sizeBytes?.let { "  ·  ${it / (1024 * 1024)} MB" }.orEmpty()
     LaunchedEffect(best != null) { if (best != null && auto) runCatching { playFocus.requestFocus() } }
 
     Box(Modifier.fillMaxSize().background(CineBackground)) {
@@ -80,16 +100,26 @@ fun DetailScreen(movieId: String, onPlay: (Movie, MediaSource) -> Unit, onBack: 
                 Spacer(Modifier.height(14.dp))
                 movie.overview?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(), maxLines = 5) }
                 Spacer(Modifier.height(16.dp))
-                best?.let { TechInfo(movie, it) }
+                best?.takeIf { it.source.video != null || it.source.audio.isNotEmpty() }?.let { TechInfo(movie, it) }
                 Spacer(Modifier.height(20.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
                     if (best != null && auto) {
-                        Button(onClick = { onPlay(movie, best.source) }, modifier = Modifier.focusRequester(playFocus)) { Text("▶  Play") }
+                        val torrent = best.source.kind == SourceKind.TORRENT
+                        Button(onClick = { play(best.source) }, modifier = Modifier.focusRequester(playFocus)) {
+                            Text(if (torrent) "▶  Open in torrent app" else "▶  Play")
+                        }
+                        if (!torrent) Button(onClick = { message = ExternalApps.openInVlc(context, best.source.url) }) { Text("Open in VLC") }
                     }
                     Button(onClick = { scope.launch { loc.library.toggleFavorite(movie.id) } }) {
                         Text(if (movie.id in favorites) "★  In Favorites" else "☆  Add to Favorites")
                     }
                 }
+                if (loading && movie.sources.isEmpty()) Text("Loading details…", color = CineMuted, modifier = Modifier.padding(top = 10.dp))
+                if (!loading && movie.sources.isEmpty()) Text("No playable links found for this title.", color = CineMuted, modifier = Modifier.padding(top = 10.dp))
+                message?.let { Text(it, color = CineMuted, modifier = Modifier.padding(top = 10.dp)) }
                 if (auto) best?.let {
                     Spacer(Modifier.height(10.dp))
                     Text("Auto-selected: ${it.summary}", style = MaterialTheme.typography.bodyMedium, color = CineMuted)
@@ -103,8 +133,13 @@ fun DetailScreen(movieId: String, onPlay: (Movie, MediaSource) -> Unit, onBack: 
             if (showList) items(ranked, key = { it.source.providerId + it.source.id }) { r ->
                 ListItem(
                     selected = false,
-                    onClick = { onPlay(movie, r.source) },
-                    headlineContent = { Text(r.source.providerName.ifEmpty { "Source" } + "  " + r.source.label) },
+                    onClick = { play(r.source) },
+                    headlineContent = {
+                        Text(
+                            (if (r.source.kind == SourceKind.TORRENT) "⇩ " else "▶ ") +
+                                r.source.providerName.ifEmpty { "Source" } + "  ·  " + r.source.label + size(r.source),
+                        )
+                    },
                     supportingContent = { Text(r.summary, color = if (r.compatible) CineMuted else Color(0xFFFF8A80)) },
                     modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 4.dp),
                 )

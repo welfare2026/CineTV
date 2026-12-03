@@ -24,6 +24,8 @@ interface ContentProvider {
 
     suspend fun search(query: SearchQuery, limit: Int = 60): List<Movie>
     suspend fun recentlyAdded(limit: Int = 60): List<Movie>
+    /** Fills in details that list pages don't include (poster, description, links). */
+    suspend fun details(movie: Movie): Movie = movie
     suspend fun resolvePlayback(source: MediaSource): PlaybackRequest = PlaybackRequest(source.url)
 }
 
