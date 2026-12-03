@@ -2,6 +2,8 @@ package com.cinetv.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,6 +29,7 @@ import com.cinetv.ui.theme.CineBackground
 import com.cinetv.ui.theme.CineMuted
 import com.cinetv.ui.theme.CineSurface
 import kotlinx.coroutines.launch
+import com.cinetv.ui.components.Button
 
 @Composable
 fun MySourcesScreen() {
@@ -56,13 +59,13 @@ fun MySourcesScreen() {
             Text(
                 "Supported: Jellyfin servers (with an API key) and CineTV JSON catalogue feeds. " +
                     "Other websites can be saved, but they will be marked unsupported and are never scraped.",
-                color = CineMuted, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp).fillMaxWidth(0.8f),
+                color = CineMuted, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp).widthIn(max = 760.dp).fillMaxWidth(),
             )
             if (!formOpen) Button(onClick = { openForm(null) }) { Text("+  Add source") }
         }
         if (formOpen) item {
             Column(
-                Modifier.fillMaxWidth(0.75f).background(CineSurface, RoundedCornerShape(10.dp)).padding(20.dp),
+                Modifier.widthIn(max = 760.dp).fillMaxWidth().background(CineSurface, RoundedCornerShape(10.dp)).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(if (editing == null) "Add source" else "Edit source", style = MaterialTheme.typography.titleLarge)
@@ -86,7 +89,7 @@ fun MySourcesScreen() {
         items(sources, key = { it.id }) { s ->
             val type = runCatching { SourceType.valueOf(s.type) }.getOrDefault(SourceType.UNKNOWN)
             Column(
-                Modifier.fillMaxWidth(0.85f).background(CineSurface, RoundedCornerShape(10.dp)).padding(18.dp),
+                Modifier.widthIn(max = 760.dp).fillMaxWidth().background(CineSurface, RoundedCornerShape(10.dp)).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -97,7 +100,7 @@ fun MySourcesScreen() {
                 Text(s.url, color = CineMuted)
                 Text("${type.label} · ${if (busy == s.id) "Testing…" else s.status}",
                     color = if (type.searchable && s.status.startsWith("Connected")) Color(0xFF81C784) else CineMuted)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState())) {
                     Button(onClick = { scope.launch { busy = s.id; loc.sources.testAndStore(s); busy = null } }) { Text("Test connection") }
                     Button(onClick = { scope.launch { loc.sources.setEnabled(s, !s.enabled) } }) { Text(if (s.enabled) "Disable" else "Enable") }
                     if (!s.isDefault) Button(onClick = { scope.launch { loc.sources.setDefault(s) } }) { Text("Set default") }

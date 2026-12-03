@@ -33,14 +33,7 @@ fun Badge(text: String, color: Color = Color.Black.copy(alpha = 0.75f), textColo
 @Composable
 fun MovieCard(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modifier, progress: Float? = null) {
     Column(modifier.width(150.dp)) {
-        Card(
-            onClick = onClick,
-            modifier = Modifier.width(150.dp).aspectRatio(2f / 3f),
-            scale = CardDefaults.scale(focusedScale = 1.08f),
-            border = CardDefaults.border(
-                focusedBorder = Border(androidx.compose.foundation.BorderStroke(3.dp, Color.White)),
-            ),
-        ) {
+        PosterCard(onClick = onClick, modifier = Modifier.width(150.dp).aspectRatio(2f / 3f)) {
             Box(Modifier.fillMaxSize().background(CineSurface)) {
                 if (movie.posterUrl != null) {
                     AsyncImage(

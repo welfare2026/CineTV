@@ -1,6 +1,8 @@
 package com.cinetv.ui.filters
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -29,6 +31,8 @@ import com.cinetv.ui.theme.CineBackground
 import com.cinetv.ui.theme.CineMuted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.cinetv.ui.components.Button
+import com.cinetv.ui.components.FilterChip
 
 @Composable
 fun FilterScreen(initial: SavedFilter?, onOpenMovie: (Movie) -> Unit) {
@@ -89,7 +93,7 @@ fun FilterScreen(initial: SavedFilter?, onOpenMovie: (Movie) -> Unit) {
                     FilterChip(selected = if (from == null) spec.yearFrom == null else selected,
                         onClick = { spec = spec.copy(yearFrom = from, yearTo = from?.plus(9)) }) { Text(label) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState())) {
                     FilterChip(selected = spec.favoritesOnly, onClick = { spec = spec.copy(favoritesOnly = !spec.favoritesOnly) }) { Text("Favorites only") }
                     FilterChip(selected = spec.includeAudioLanguages, onClick = { spec = spec.copy(includeAudioLanguages = !spec.includeAudioLanguages) }) { Text("Include dubbed audio") }
                     Button(onClick = { spec = FilterSpec() }) { Text("Clear All") }

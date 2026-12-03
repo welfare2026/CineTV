@@ -28,7 +28,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.PlayerView
-import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.cinetv.data.UserPreferences
@@ -42,6 +41,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import com.cinetv.ui.components.Button
 
 private fun codecFromMime(mime: String?): AudioCodec = when (mime) {
     MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC -> AudioCodec.EAC3

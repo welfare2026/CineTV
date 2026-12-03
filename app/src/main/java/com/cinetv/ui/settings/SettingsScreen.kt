@@ -16,6 +16,7 @@ import com.cinetv.model.ResolutionClass
 import com.cinetv.ui.theme.CineBackground
 import com.cinetv.ui.theme.CineMuted
 import kotlinx.coroutines.launch
+import com.cinetv.ui.components.ListItem
 
 @Composable
 fun SettingsScreen(onMySources: () -> Unit) {
@@ -89,6 +90,6 @@ private fun Setting(title: String, value: String, onClick: () -> Unit) {
         onClick = onClick,
         headlineContent = { Text(title) },
         supportingContent = { if (value.isNotEmpty()) Text(value, color = CineMuted) },
-        modifier = Modifier.fillMaxWidth(0.7f),
+        modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(),
     )
 }

@@ -27,6 +27,8 @@ import com.cinetv.ui.components.EmptyState
 import com.cinetv.ui.theme.CineBackground
 import com.cinetv.ui.theme.CineMuted
 import kotlinx.coroutines.launch
+import com.cinetv.ui.components.Button
+import com.cinetv.ui.components.ListItem
 
 @Composable
 fun DetailScreen(movieId: String, onPlay: (Movie, MediaSource) -> Unit, onBack: () -> Unit) {
@@ -76,7 +78,7 @@ fun DetailScreen(movieId: String, onPlay: (Movie, MediaSource) -> Unit, onBack: 
                     style = MaterialTheme.typography.bodyLarge, color = CineMuted,
                 )
                 Spacer(Modifier.height(14.dp))
-                movie.overview?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth(0.6f), maxLines = 5) }
+                movie.overview?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth(), maxLines = 5) }
                 Spacer(Modifier.height(16.dp))
                 best?.let { TechInfo(movie, it) }
                 Spacer(Modifier.height(20.dp))
@@ -104,7 +106,7 @@ fun DetailScreen(movieId: String, onPlay: (Movie, MediaSource) -> Unit, onBack: 
                     onClick = { onPlay(movie, r.source) },
                     headlineContent = { Text(r.source.providerName.ifEmpty { "Source" } + "  " + r.source.label) },
                     supportingContent = { Text(r.summary, color = if (r.compatible) CineMuted else Color(0xFFFF8A80)) },
-                    modifier = Modifier.fillMaxWidth(0.7f).padding(vertical = 4.dp),
+                    modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(vertical = 4.dp),
                 )
             }
         }

@@ -1,6 +1,8 @@
 package com.cinetv.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.cinetv.ui.components.Button
 
 data class HomeRow(val title: String, val movies: List<Movie>, val progress: Map<String, Float> = emptyMap())
 
@@ -105,16 +108,19 @@ fun HomeScreen(
 
     LazyColumn(Modifier.fillMaxSize().background(CineBackground), contentPadding = PaddingValues(bottom = 48.dp)) {
         item {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 48.dp, end = 48.dp, top = 28.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text("CINETV", style = MaterialTheme.typography.headlineMedium, color = CineRed)
-                Spacer(Modifier.weight(1f))
-                Button(onClick = onSearch) { Text("Search") }
-                Button(onClick = { onFilters(null) }) { Text("Filters") }
-                Button(onClick = { vm.refresh() }) { Text(if (refreshing) "Refreshing…" else "Refresh") }
-                Button(onClick = onSettings) { Text("Settings") }
+            Column(Modifier.padding(top = 24.dp, bottom = 8.dp)) {
+                Text("CINETV", style = MaterialTheme.typography.headlineMedium, color = CineRed, modifier = Modifier.padding(start = 48.dp, bottom = 10.dp))
+                // Scrolls sideways on narrow phone screens.
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 48.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Button(onClick = onSearch) { Text("Search") }
+                    Button(onClick = { onFilters(null) }) { Text("Filters") }
+                    Button(onClick = onSources) { Text("My Sources") }
+                    Button(onClick = { vm.refresh() }) { Text(if (refreshing) "Refreshing…" else "Refresh") }
+                    Button(onClick = onSettings) { Text("Settings") }
+                }
             }
         }
         if (!state.hasProviders && state.rows.isEmpty()) {
