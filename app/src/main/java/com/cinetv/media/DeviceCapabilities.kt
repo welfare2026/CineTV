@@ -48,16 +48,17 @@ object DeviceCapabilities {
     @Suppress("DEPRECATION")
     private fun hdrTypes(context: Context): Set<HdrFormat> {
         val dm = context.getSystemService(DisplayManager::class.java) ?: return emptySet()
-        val types = dm.getDisplay(Display.DEFAULT_DISPLAY)?.hdrCapabilities?.supportedHdrTypes ?: return emptySet()
-        return types.mapNotNull {
-            when (it) {
-                Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION -> HdrFormat.DOLBY_VISION
-                Display.HdrCapabilities.HDR_TYPE_HDR10 -> HdrFormat.HDR10
-                Display.HdrCapabilities.HDR_TYPE_HLG -> HdrFormat.HLG
-                4 /* HDR_TYPE_HDR10_PLUS, API 29 */ -> HdrFormat.HDR10_PLUS
-                else -> null
+        val types: IntArray = dm.getDisplay(Display.DEFAULT_DISPLAY)?.hdrCapabilities?.supportedHdrTypes ?: return emptySet()
+        val result = mutableSetOf<HdrFormat>()
+        for (t in types) {
+            when (t) {
+                Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION -> result += HdrFormat.DOLBY_VISION
+                Display.HdrCapabilities.HDR_TYPE_HDR10 -> result += HdrFormat.HDR10
+                Display.HdrCapabilities.HDR_TYPE_HLG -> result += HdrFormat.HLG
+                4 /* HDR_TYPE_HDR10_PLUS, API 29 */ -> result += HdrFormat.HDR10_PLUS
             }
-        }.toSet()
+        }
+        return result
     }
 
     private fun audio(context: Context, decoders: List<MediaCodecInfo>): AudioOutputCapabilities {
